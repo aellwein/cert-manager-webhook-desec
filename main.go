@@ -54,7 +54,12 @@ type desecDNSProviderConfig struct {
 	SecretRef string `json:"secretRef"`
 	// optional namespace for the secret
 	SecretNamespace string `json:"secretNamespace"`
+	// optional key in the secret that holds the API token, default "api-token"
+	SecretKey string `json:"secretKey"`
 }
+
+// defaultSecretKey is the secret key read when the issuer does not set secretKey.
+const defaultSecretKey = "api-token"
 
 func (s *desecDNSProviderSolver) Name() string {
 	return "desec"
@@ -181,9 +186,13 @@ func (s *desecDNSProviderSolver) getConfig(ch *v1alpha1.ChallengeRequest) (*dese
 		return nil, fmt.Errorf("unable to get secret '%s/%s': %v", secretNs, cfg.SecretRef, err)
 	}
 
-	token, ok := sec.Data["api-token"]
+	key := cfg.SecretKey
+	if key == "" {
+		key = defaultSecretKey
+	}
+	token, ok := sec.Data[key]
 	if !ok || len(token) == 0 {
-		return nil, fmt.Errorf("secret '%s/%s' has no 'api-token' key", secretNs, cfg.SecretRef)
+		return nil, fmt.Errorf("secret '%s/%s' has no '%s' key", secretNs, cfg.SecretRef, key)
 	}
 	return &desecClientConfig{apiToken: string(token)}, nil
 }
