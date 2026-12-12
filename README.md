@@ -44,6 +44,16 @@ spec:
                 secretRef: desec-secret
                 secretNamespace: cert-manager
 ```
+The token is read from the secret key ``api-token`` by default. To use
+another key, set ``secretKey`` in the same ``config`` block:
+
+```yml
+            config:
+                secretRef: desec-secret
+                secretNamespace: cert-manager
+                secretKey: token
+```
+
 For more details, please refer to https://cert-manager.io/docs/configuration/acme/dns01/#configuring-dns01-challenge-provider
 
 Now, the actual webhook can be installed via Helm chart:

@@ -220,6 +220,28 @@ func TestPresentFailsWithoutApiTokenKey(t *testing.T) {
 	}
 }
 
+// The token key can be set in the issuer config. The default key is not read then.
+func TestPresentUsesConfiguredSecretKey(t *testing.T) {
+	f := newFakeDesec(t, fakeToken, fakeZone)
+	sec := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Name: fakeSecretName, Namespace: "default"},
+		Data:       map[string][]byte{"token": []byte(fakeToken)},
+	}
+	s := &desecDNSProviderSolver{client: fake.NewClientset(sec), apiEndpoint: f.endpoint()}
+
+	ch := challengeFor(challengeName, fakeZone, "key-one")
+	ch.Config = &extapi.JSON{Raw: []byte(`{"secretRef":"` + fakeSecretName + `","secretKey":"token"}`)}
+	if err := s.Present(ch); err != nil {
+		t.Fatalf("Present with secretKey=token: %v", err)
+	}
+
+	ch.Config = &extapi.JSON{Raw: []byte(`{"secretRef":"` + fakeSecretName + `","secretKey":"api-token"}`)}
+	err := s.Present(ch)
+	if err == nil || !strings.Contains(err.Error(), "'api-token' key") {
+		t.Fatalf("error = %v, want one naming the missing api-token key", err)
+	}
+}
+
 func TestPresentAndCleanUpLifecycle(t *testing.T) {
 	f := newFakeDesec(t, fakeToken, fakeZone)
 	s := newTestSolver(t, f, fakeToken)
