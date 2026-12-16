@@ -1,5 +1,6 @@
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/cert-manager-webhook-desec)](https://artifacthub.io/packages/helm/cert-manager-webhook-desec/cert-manager-webhook-desec)
 [![License](https://img.shields.io/github/license/aellwein/cert-manager-webhook-desec)](https://github.com/aellwein/cert-manager-webhook-desec/blob/main/LICENSE)
+[![codecov](https://codecov.io/gh/aellwein/cert-manager-webhook-desec/branch/main/graph/badge.svg?token=uJJym9VjEr)](https://codecov.io/gh/aellwein/cert-manager-webhook-desec)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18251/badge)](https://www.bestpractices.dev/projects/18251)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/aellwein/cert-manager-webhook-desec/badge)](https://scorecard.dev/viewer/?uri=github.com/aellwein/cert-manager-webhook-desec)
 [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/aellwein/cert-manager-webhook-desec)](https://github.com/aellwein/cert-manager-webhook-desec/releases/latest)
