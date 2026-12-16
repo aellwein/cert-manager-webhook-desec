@@ -97,6 +97,13 @@ DESEC_API_TOKEN=... DESEC_TEST_DOMAIN=example.com go test -run Integration -v
 ```
 
 
+Contributing
+------------
+
+To report a bug, propose a change, or run the tests, see
+[CONTRIBUTING.md](./CONTRIBUTING.md).
+
+
 Disclaimer
 ----------
 
