@@ -24,6 +24,10 @@ annotations:
       description: "optional secretKey in the solver config to choose the secret key that holds the deSEC token; default is api-token"
     - kind: changed
       description: "bump Golang to 1.27.5 and dependencies"
+    - kind: changed
+      description: "release chart is signed with GPG and attached to the GitHub release"
+    - kind: changed
+      description: "contributing guide, documentation pages and changelog added"
   artifacthub.io/signKey: |
     fingerprint: "FA1F0CE58313D2638809BD05D51650A7D1BE5944"
     url: https://gist.githubusercontent.com/aellwein/112e7c157c4f60165b62602b2b62c2d7/raw/491cc2925f43ddb015d63c95f5ea2bca1f281c8c/pubkey.asc
