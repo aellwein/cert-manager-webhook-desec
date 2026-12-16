@@ -1,72 +1,48 @@
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/cert-manager-webhook-desec)](https://artifacthub.io/packages/helm/cert-manager-webhook-desec/cert-manager-webhook-desec)
 [![License](https://img.shields.io/github/license/aellwein/cert-manager-webhook-desec)](https://github.com/aellwein/cert-manager-webhook-desec/blob/main/LICENSE)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18251/badge)](https://www.bestpractices.dev/projects/18251)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/aellwein/cert-manager-webhook-desec/badge)](https://scorecard.dev/viewer/?uri=github.com/aellwein/cert-manager-webhook-desec)
 [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/aellwein/cert-manager-webhook-desec)](https://github.com/aellwein/cert-manager-webhook-desec/releases/latest)
 
+# cert-manager-webhook-desec
 
-cert-manager-webhook-desec
-==========================
+A [cert-manager](https://cert-manager.io) webhook that solves [ACME DNS-01
+challenges](https://cert-manager.io/docs/configuration/acme/dns01/) for domains hosted at
+[deSEC](https://desec.io).
 
-[cert-manager](https://cert-manager.io) webhook implementation for use
-with [deSEC](https://desec.io) provider for solving [ACME DNS-01
-challenges](https://cert-manager.io/docs/configuration/acme/dns01/).
+## Quick start
 
-Usage
------
+1. Create a token in the deSEC web interface, or with the
+   [token API](https://desec.readthedocs.io/en/latest/auth/tokens.html). A token that can only write the
+   `_acme-challenge` RRsets of your zones is enough. Then create a secret with it in the `cert-manager`
+   namespace:
 
-For the deSEC-specific configuration, you will need to create a Kubernetes
-secret containing a deSEC API token first. Create the token in the deSEC
-web interface, or via the [token API](https://desec.readthedocs.io/en/latest/auth/tokens.html).
-A token that can only write the ``_acme-challenge`` RRsets of your zones is
-enough for this webhook.
+   ```sh
+   kubectl create secret generic desec-secret -n cert-manager --from-literal=api-token=<api-token>
+   ```
 
-```sh
-kubectl create secret generic desec-secret -n cert-manager --from-literal=api-token=<api-token-from-desec>
-```
+   See [Getting started](docs/getting-started.md).
 
-The secret is read on every challenge, so nothing needs restarting if you
-change the token.
+2. Install the webhook with Helm:
 
-After creating the secret, configure the ``Issuer``/``ClusterIssuer`` of
-yours to have the following configuration (as assumed, secret is
-called "desec-secret" and located in namespace "cert-manager"):
+   ```sh
+   helm install webhook-desec oci://ghcr.io/aellwein/cert-manager-webhook-desec/cert-manager-webhook-desec \
+     --namespace cert-manager
+   ```
 
-```yml
-apiVersion: cert-manager.io/v1
-kind: Issuer   # may also be a ClusterIssuer
-...
-spec:
-    solvers:
-    - dns01:
-        webhook:
-            groupName: com.desec.webhook
-            solverName: desec
-            config:
-                secretRef: desec-secret
-                secretNamespace: cert-manager
-```
-The token is read from the secret key ``api-token`` by default. To use
-another key, set ``secretKey`` in the same ``config`` block:
+3. Configure an `Issuer` or `ClusterIssuer` that uses the `com.desec.webhook` group and the `desec`
+   solver. See [Getting started](docs/getting-started.md#3-configure-an-issuer).
 
-```yml
-            config:
-                secretRef: desec-secret
-                secretNamespace: cert-manager
-                secretKey: token
-```
+## Documentation
 
-For more details, please refer to https://cert-manager.io/docs/configuration/acme/dns01/#configuring-dns01-challenge-provider
+- [Getting started](docs/getting-started.md): install, first Issuer, first certificate.
+- [Configuration](docs/configuration.md): secret key, Issuer fields, Helm chart values.
+- [Development](docs/development.md): build, test, and release.
 
-Now, the actual webhook can be installed via Helm chart:
-```
-helm install webhook-desec oci://ghcr.io/aellwein/cert-manager-webhook-desec/cert-manager-webhook-desec --namespace cert-manager
-```
-From that point, the issuer configured above should be able to solve
-the DNS01 challenges using ``cert-manager-webhook-desec``.
+All documentation is in [docs](docs/README.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+To report a vulnerability, see [SECURITY.md](SECURITY.md); do not open a public issue for it.
 
-
-Supported platforms
--------------------
+## Supported platforms
 
 Release images are published as multi-architecture images for:
 
@@ -77,41 +53,10 @@ Release images are published as multi-architecture images for:
 - linux/ppc64le
 - linux/riscv64
 
+## Disclaimer
 
-Testing
--------
+I am in no way affiliated or associated with deSEC and this project is done in my spare time.
 
-Unit tests run against an in-memory fake of the deSEC API and need no
-credentials:
+## License
 
-```sh
-go test ./...
-```
-
-Integration tests run against the live deSEC API. They create and remove
-TXT records under ``_acme-challenge.cert-manager-itest.<domain>`` and are
-skipped unless both variables are set:
-
-```sh
-DESEC_API_TOKEN=... DESEC_TEST_DOMAIN=example.com go test -run Integration -v
-```
-
-
-Contributing
-------------
-
-To report a bug, propose a change, or run the tests, see
-[CONTRIBUTING.md](./CONTRIBUTING.md).
-
-
-Disclaimer
-----------
-
-I am in no way affiliated or associated with deSEC and this project
-is done in my spare time.
-
-
-License
--------
-
-Apache 2.0, see [LICENSE](./LICENSE).
+[Apache 2.0 License](LICENSE)
