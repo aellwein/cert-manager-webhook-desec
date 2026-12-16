@@ -3,6 +3,12 @@
 All notable changes to cert-manager-webhook-desec are listed here, newest first. Each release is also
 published on the [GitHub releases page](https://github.com/aellwein/cert-manager-webhook-desec/releases).
 
+## 0.1.3
+
+- **Changed:** the release chart is signed with GPG and attached to the GitHub release as a `.tgz` and `.tgz.asc` pair.
+- **Added:** a contributing guide, documentation pages, and this changelog.
+- **Added:** a codecov coverage job in CI, and more unit tests for the deSEC client and the solver's secret handling. Statement coverage is 92.3%.
+
 ## 0.1.2
 
 - **Added:** optional `secretKey` in the solver config to choose the secret key that holds the deSEC token.
