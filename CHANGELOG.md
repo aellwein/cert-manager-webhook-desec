@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to cert-manager-webhook-desec are listed here, newest first. Each release is also
+published on the [GitHub releases page](https://github.com/aellwein/cert-manager-webhook-desec/releases).
+
+## 0.1.2
+
+- **Added:** optional `secretKey` in the solver config to choose the secret key that holds the deSEC token.
+  The default is `api-token`, so existing setups are unchanged.
+- **Changed:** Go toolchain updated to 1.27.5, along with dependencies and indirect dependencies.
+
+## 0.1.1
+
+- **Changed:** Kubernetes client and transitive dependencies updated.
+- **Documentation:** the README lists the supported release platforms.
+
+## 0.1.0
+
+First release.
+
+- **Added:** DNS-01 challenges via the deSEC RRset API. `Present` adds the `_acme-challenge` TXT value to
+  the RRset, and `CleanUp` removes only its own value and deletes the RRset when it is empty.
+- **Added:** the API token is read from the secret referenced by the solver config (key `api-token`).
+- A deSEC API token with write access to the `_acme-challenge` RRsets of the zones it manages is required.

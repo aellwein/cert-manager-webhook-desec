@@ -39,6 +39,7 @@ challenges](https://cert-manager.io/docs/configuration/acme/dns01/) for domains 
 - [Getting started](docs/getting-started.md): install, first Issuer, first certificate.
 - [Configuration](docs/configuration.md): secret key, Issuer fields, Helm chart values.
 - [Development](docs/development.md): build, test, and release.
+- [Release notes](CHANGELOG.md): what changed in each release.
 
 All documentation is in [docs](docs/README.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 To report a vulnerability, see [SECURITY.md](SECURITY.md); do not open a public issue for it.
