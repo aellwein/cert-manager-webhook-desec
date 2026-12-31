@@ -20,14 +20,12 @@ annotations:
   artifacthub.io/containsSecurityUpdates: "false"
   # kinds: added, changed, deprecated, removed, fixed, security.
   artifacthub.io/changes: |
-    - kind: added
-      description: "optional secretKey in the solver config to choose the secret key that holds the deSEC token; default is api-token"
     - kind: changed
-      description: "bump Golang to 1.27.5 and dependencies"
+      description: "the webhook is rewritten in Rust; chart, solver configuration and platforms stay the same"
     - kind: changed
-      description: "release chart is signed with GPG and attached to the GitHub release"
-    - kind: changed
-      description: "contributing guide, documentation pages and changelog added"
+      description: "names of the solver config fields are case-sensitive"
+    - kind: fixed
+      description: "simultaneous challenges for one name no longer overwrite each other's value"
   artifacthub.io/signKey: |
     fingerprint: "FA1F0CE58313D2638809BD05D51650A7D1BE5944"
     url: https://gist.githubusercontent.com/aellwein/112e7c157c4f60165b62602b2b62c2d7/raw/491cc2925f43ddb015d63c95f5ea2bca1f281c8c/pubkey.asc
