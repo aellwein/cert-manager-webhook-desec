@@ -3,9 +3,6 @@
   "extends": [
     "config:recommended"
   ],
-  "baseBranchPatterns": [
-    "develop"
-  ],
   "packageRules": [
     {
       "description": "One pull request a week for the crates",
