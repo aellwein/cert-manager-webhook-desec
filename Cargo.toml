@@ -24,6 +24,9 @@ tracing-subscriber = { version = "0.3.24", features = ["json"] }
 [dev-dependencies]
 wiremock = "0.6.5"
 
+[profile.release]
+strip = true
+
 [lints.rust]
 unsafe_code = "forbid"
 

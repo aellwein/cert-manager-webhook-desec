@@ -139,18 +139,6 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "The base image that ko builds with, pinned in the workflow",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/build_image_for_arch\\.yml$/"
-      ],
-      "matchStrings": [
-        "KO_DEFAULTBASEIMAGE=(?<depName>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
-      ],
-      "currentValueTemplate": "latest",
-      "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
       "description": "The version of govulncheck that the weekly check runs",
       "managerFilePatterns": [
         "/^\\.github/workflows/govulncheck\\.yml$/"
