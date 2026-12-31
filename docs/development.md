@@ -19,8 +19,8 @@ request.
 ## Rust port
 
 The webhook is being ported to Rust, on top of
-[cert-manager-webhook](https://crates.io/crates/cert-manager-webhook). The sources are in `src`. Releases
-and images are still built from the Go code.
+[cert-manager-webhook](https://crates.io/crates/cert-manager-webhook). The sources are in `src`, and images
+are built from them.
 
 ```sh
 cargo fmt --check
@@ -60,10 +60,18 @@ touch other records. Keep the token in your shell environment, not in the reposi
 
 ## Build the image
 
-The image is built with [ko](https://ko.build) using the settings in `.ko.yaml`. The reusable workflow
-`.github/workflows/build_image_for_arch.yml` runs `ko build` for one architecture. During a release, the same
-workflow writes the image digest into `image.hash` in `values.yaml` before the chart is published. The
-`main` branch keeps `image.hash` empty, so a chart installed from the source uses `image.tag`.
+The image holds the Rust webhook. The reusable workflow `.github/workflows/build_image_for_arch.yml`
+tests and builds the binary for each platform, packs them with `util/Dockerfile` into one image and pushes
+it. During a release, the same workflow writes the image digest into `image.hash` in `values.yaml` before
+the chart is published. The `main` branch keeps `image.hash` empty, so a chart installed from the source
+uses `image.tag`.
+
+For a test image of `develop`, run one of the `Build Image (branch:develop - ...)` workflows from that
+branch:
+
+```sh
+gh workflow run build_develop_arm64_and_amd64.yml --ref develop
+```
 
 ## Helm chart
 

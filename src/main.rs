@@ -16,8 +16,10 @@ use crate::solver::DesecSolver;
 async fn main() -> Result<(), BoxError> {
     let serving = Serving::from_args(env::args().skip(1))?;
     init_logging(&serving);
+    // The image build says which tag and commit it builds.
     info!(
-        version = env!("CARGO_PKG_VERSION"),
+        version = option_env!("VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
+        commit = option_env!("COMMIT").unwrap_or("unknown"),
         "starting cert-manager-webhook-desec"
     );
     let group = env::var("GROUP_NAME")
