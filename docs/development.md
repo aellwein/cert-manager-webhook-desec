@@ -64,5 +64,5 @@ The values are described in [Configuration](configuration.md#helm-chart-values).
 
 ## Releasing
 
-A release is a Git tag, for example `0.1.3`. Pushing a tag starts `.github/workflows/release.yml`. Check the
+A release is a Git tag, for example `0.2.0`. Pushing a tag starts `.github/workflows/release.yml`. Check the
 workflow run and the published image after the release.

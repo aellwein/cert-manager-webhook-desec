@@ -1,17 +1,9 @@
 # Rust build output
 /target/
 
-# Local files from the time of the Go code
-/cert-manager-webhook-desec
-*.test
-
 .idea
 .vscode/
 
 # The certificate that the webhook makes if it is given none
 apiserver.local.config/
 
-# Make artifacts
-_out
-_test
-image_digest.txt
