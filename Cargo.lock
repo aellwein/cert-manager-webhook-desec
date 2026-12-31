@@ -254,9 +254,9 @@ dependencies = [
 
 [[package]]
 name = "cert-manager-webhook"
-version = "0.1.0-pre.1"
+version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4a78202915d3a22e3e042a79d56276ce836ec1ac41b08cc7f3d861cf74cb65e5"
+checksum = "2192524ae4079840e727ac2154c56e8851195b42e87045519f991309ed32eb07"
 dependencies = [
  "futures-util",
  "http-body-util",
