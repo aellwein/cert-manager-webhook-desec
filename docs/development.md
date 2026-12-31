@@ -62,6 +62,19 @@ The values are described in [Configuration](configuration.md#helm-chart-values).
 3. Run the commands under [Build and test](#build-and-test) before you push.
 4. Open a pull request. The code owner (see `.github/CODEOWNERS`) reviews it, and the checks must pass.
 
+## Fuzz tests
+
+The decoding of deSEC's answers, in `src/desec/wire.rs`, is covered by the fuzz targets in `fuzz/`. They need
+a nightly toolchain and [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz). For example:
+
+```sh
+cargo +nightly fuzz run rrset_response -- -max_total_time=60
+cargo +nightly fuzz run api_error -- -max_total_time=60
+```
+
+The fuzzer stores an input that makes a target fail under `fuzz/artifacts/`. Fix the decoder, and add the
+input to its tests.
+
 ## Releasing
 
 A release is a Git tag, for example `0.2.0`. Pushing a tag starts `.github/workflows/release.yml`. Check the

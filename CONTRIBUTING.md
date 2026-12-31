@@ -33,8 +33,9 @@ repository.
   request.
 - **Add tests for behavior changes.** A change to how the secret is read or how records are written needs
   a test with the fake deSEC server in `src/solver/tests/fake.rs`.
-- **Add cases for a decoder change.** A change to how deSEC responses are decoded should extend the tests
-  with bad input in `src/desec/tests.rs`.
+- **Add cases for a decoder change.** A change to how deSEC's answers are decoded goes into
+  `src/desec/wire.rs`, extends its tests with bad input, and is run through the
+  [fuzz tests](docs/development.md#fuzz-tests).
 - **Keep the scope small.** One pull request should contain one logical change.
 - **Describe the change.** Write a short commit message that says what changed and why.
 - **Update the docs.** If a change affects the secret key, the Issuer configuration, or the chart values,

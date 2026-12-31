@@ -40,6 +40,10 @@ jobs:
       - name: Test
         run: cargo test --locked
 
+      # The fuzz targets are a crate of their own, which nothing else builds.
+      - name: Check the fuzz targets
+        run: cargo check --locked --manifest-path fuzz/Cargo.toml
+
   # The images of all platforms, as a release builds them, but nothing is pushed.
   platform:
     uses: ./.github/workflows/build_binaries.yml
