@@ -1,12 +1,16 @@
 //! The solver `desec`: keeps the value of each challenge in the TXT RRset of its name.
 
+mod locks;
+
 use cert_manager_webhook::{BoxError, Challenge, Secret, SecretError, Solver, read_secret};
 use kube::Client;
 use reqwest::Url;
 use serde::Deserialize;
 use thiserror::Error;
+use tokio::sync::OwnedMutexGuard;
 use tracing::info;
 
+use self::locks::Locks;
 use crate::desec::{self, Desec, DesecError, TxtName};
 
 /// The key of the secret that holds the token, if the issuer does not name one.
@@ -74,6 +78,8 @@ pub struct DesecSolver {
     kube: Client,
     http: reqwest::Client,
     endpoint: Url,
+    /// A change reads the values of a record and writes them back, which must not overlap.
+    locks: Locks,
 }
 
 impl DesecSolver {
@@ -82,6 +88,7 @@ impl DesecSolver {
             kube,
             http: desec::http_client()?,
             endpoint: desec::ENDPOINT.parse()?,
+            locks: Locks::default(),
         })
     }
 
@@ -105,6 +112,15 @@ impl DesecSolver {
     }
 }
 
+impl DesecSolver {
+    /// Keeps other calls from the record until the guard is dropped.
+    async fn hold(&self, name: TxtName<'_>) -> OwnedMutexGuard<()> {
+        self.locks
+            .hold(format!("{}.{}", name.subname, name.zone))
+            .await
+    }
+}
+
 impl Solver for DesecSolver {
     type Error = SolveError;
 
@@ -118,6 +134,7 @@ impl Solver for DesecSolver {
         let name = target(challenge)?;
         let api = Desec::new(&self.http, &self.endpoint, token.expose());
         let value = txt_value(&challenge.key);
+        let _held = self.hold(name).await;
 
         match api.records(name).await.map_err(during("reading", name))? {
             None => api
@@ -143,6 +160,7 @@ impl Solver for DesecSolver {
         let name = target(challenge)?;
         let api = Desec::new(&self.http, &self.endpoint, token.expose());
         let value = txt_value(&challenge.key);
+        let _held = self.hold(name).await;
 
         let found = api.records(name).await.map_err(during("reading", name))?;
         let Some(mut records) = found.filter(|records| records.contains(&value)) else {
