@@ -22,6 +22,8 @@ tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["json"] }
 
 [dev-dependencies]
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "crypto", "pem"] }
+tempfile = "3.27.0"
 wiremock = "0.6.5"
 
 [profile.release]

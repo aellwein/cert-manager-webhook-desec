@@ -3,6 +3,12 @@
 All notable changes to cert-manager-webhook-desec are listed here, newest first. Each release is also
 published on the [GitHub releases page](https://github.com/aellwein/cert-manager-webhook-desec/releases).
 
+## Unreleased
+
+- **Changed:** the webhook is rewritten in Rust, on top of the `cert-manager-webhook` library. The chart, the
+  solver configuration and the images' platforms stay the same.
+- **Changed:** the names of the solver config fields are case-sensitive.
+
 ## 0.1.3
 
 - **Changed:** the release chart is signed with GPG and attached to the GitHub release as a `.tgz` and `.tgz.asc` pair.

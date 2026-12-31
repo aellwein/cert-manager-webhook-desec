@@ -13,28 +13,28 @@ For security problems, do not open a public issue. Follow [SECURITY.md](SECURITY
 
 ## Building and testing
 
-The webhook is a Go module. Use the Go version in `go.mod`:
+The webhook is written in Rust. Use the latest stable toolchain:
 
 ```sh
-go vet ./...     # static checks
-go test ./...    # unit tests
-go build ./...   # compile everything
+cargo fmt --check                          # formatting
+cargo clippy --all-targets -- -D warnings  # static checks
+cargo test                                 # unit tests
 ```
 
-The unit tests do not need network access or a deSEC account. The integration tests in
-`desec_integration_test.go` run against the live deSEC API. They are skipped unless both
-`DESEC_API_TOKEN` and `DESEC_TEST_DOMAIN` are set. Keep the token in your shell environment and out of
-the repository.
+The unit tests do not need network access or a deSEC account. One integration test in
+`src/solver/tests.rs` runs against the live deSEC API. Run it with `cargo test -- --ignored`, with
+`DESEC_API_TOKEN` and `DESEC_TEST_DOMAIN` set. Keep the token in your shell environment and out of the
+repository.
 
 ## Requirements for a change
 
-- **Vet the code.** CI runs `go vet ./...` and fails on vet findings.
-- **Keep the tests passing.** Run `go test ./...` before you push. CI runs the same tests on every pull
+- **Format and lint the code.** CI runs `cargo fmt --check` and Clippy, and fails on any finding.
+- **Keep the tests passing.** Run `cargo test` before you push. CI runs the same tests on every pull
   request.
 - **Add tests for behavior changes.** A change to how the secret is read or how records are written needs
-  a unit test with the fake deSEC server in `desec_fake_test.go`.
-- **Add a fuzz test for a decoder change.** A change to how deSEC responses are decoded should extend the
-  fuzz tests in `desec_response_fuzz_test.go`.
+  a test with the fake deSEC server in `src/solver/tests/fake.rs`.
+- **Add cases for a decoder change.** A change to how deSEC responses are decoded should extend the tests
+  with bad input in `src/desec/tests.rs`.
 - **Keep the scope small.** One pull request should contain one logical change.
 - **Describe the change.** Write a short commit message that says what changed and why.
 - **Update the docs.** If a change affects the secret key, the Issuer configuration, or the chart values,
