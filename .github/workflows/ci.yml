@@ -40,6 +40,13 @@ jobs:
       - name: Test
         run: cargo test --locked
 
+  # The images of all platforms, as a release builds them, but nothing is pushed.
+  platform:
+    uses: ./.github/workflows/build_binaries.yml
+    with:
+      platform: all
+      image_tag: ci
+
   codecov:
     name: codecov
     runs-on: ubuntu-latest

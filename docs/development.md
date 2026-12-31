@@ -30,9 +30,10 @@ other records. Keep the token in your shell environment, not in the repository.
 
 ## Build the image
 
-The image holds the Rust webhook. The reusable workflow `.github/workflows/build_image_for_arch.yml`
-tests and builds the binary for each platform, packs them with `util/Dockerfile` into one image and pushes
-it. During a release, the same workflow writes the image digest into `image.hash` in `values.yaml` before
+The image holds the webhook. The reusable workflow `.github/workflows/build_binaries.yml` tests and builds
+the binary for each platform, and checks that its image, made with `util/Dockerfile`, starts. CI runs it for
+all platforms on every pull request. `.github/workflows/build_image_for_arch.yml` runs it too, then packs
+the binaries into one image and pushes it. During a release, the same workflow writes the image digest into `image.hash` in `values.yaml` before
 the chart is published. The `main` branch keeps `image.hash` empty, so a chart installed from the source
 uses `image.tag`.
 
