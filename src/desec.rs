@@ -1,9 +1,11 @@
 //! A minimal client for the RRset endpoints of the [deSEC API](https://desec.readthedocs.io).
 
+mod wire;
+
 use std::time::Duration;
 
 use reqwest::{Method, Response, StatusCode, Url, header};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use thiserror::Error;
 
 /// The base URL of the deSEC DNS API.
@@ -61,17 +63,6 @@ struct Records<'a> {
     records: &'a [String],
 }
 
-#[derive(Deserialize)]
-struct Rrset {
-    #[serde(default)]
-    records: Vec<String>,
-}
-
-#[derive(Deserialize)]
-struct Problem {
-    detail: String,
-}
-
 /// An answer of the API, with the start of its body.
 struct Answer {
     method: Method,
@@ -81,15 +72,10 @@ struct Answer {
 
 impl Answer {
     fn refused(self) -> DesecError {
-        let detail = serde_json::from_slice::<Problem>(&self.body)
-            .ok()
-            .filter(|problem| !problem.detail.is_empty())
-            .map(|problem| format!(": {}", problem.detail))
-            .unwrap_or_default();
         DesecError::Status {
             method: self.method,
             status: self.status.as_u16(),
-            detail,
+            detail: wire::detail(&self.body),
         }
     }
 }
@@ -120,7 +106,7 @@ impl<'a> Desec<'a> {
         let url = self.rrset_url(name)?;
         let answer = self.send(Method::GET, url, None::<&()>).await?;
         match answer.status {
-            StatusCode::OK => Ok(Some(serde_json::from_slice::<Rrset>(&answer.body)?.records)),
+            StatusCode::OK => Ok(Some(wire::records(&answer.body)?)),
             StatusCode::NOT_FOUND => Ok(None),
             _ => Err(answer.refused()),
         }
