@@ -4,23 +4,8 @@ This page is for people who want to change the webhook, run its tests, or build 
 
 ## Build and test
 
-The webhook is a Go module. Use the Go version in `go.mod`:
-
-```sh
-go vet ./...     # static checks
-go test ./...    # unit tests
-go build ./...   # compile everything
-```
-
-The unit tests run against an in-memory fake of the deSEC API and need no network access or deSEC account.
-The CI workflow in `.github/workflows/ci.yml` runs `go vet`, `go test -v`, and `go build` on every pull
-request.
-
-## Rust port
-
-The webhook is being ported to Rust, on top of
-[cert-manager-webhook](https://crates.io/crates/cert-manager-webhook). The sources are in `src`, and images
-are built from them.
+The webhook is written in Rust, on top of
+[cert-manager-webhook](https://crates.io/crates/cert-manager-webhook). Use the latest stable toolchain:
 
 ```sh
 cargo fmt --check
@@ -28,35 +13,20 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-To run the challenge sequence against the live deSEC API, with the same variables as below:
+The tests run against in-memory fakes of the deSEC and Kubernetes APIs and need no network access or
+deSEC account. The CI workflow in `.github/workflows/ci.yml` runs the three commands on every pull
+request. `.github/workflows/audit.yml` checks the dependencies for known vulnerabilities every week.
+
+## Integration test
+
+One test runs against the live deSEC API. It is skipped unless it is asked for, and needs both variables:
 
 ```sh
 DESEC_API_TOKEN=<api-token> DESEC_TEST_DOMAIN=example.com cargo test -- --ignored
 ```
 
-## Fuzz tests
-
-The decoding of deSEC responses is covered by fuzz tests in `desec_response_fuzz_test.go`. Each fuzz test
-runs its seed inputs during a normal `go test`. To explore more inputs, run the fuzzer for a while:
-
-```sh
-go test -run='^$' -fuzz='^FuzzDesecRRsetResponse$' -fuzztime=60s ./...
-```
-
-If the fuzzer finds an input that makes the decoder panic, it stores the input under `testdata/`. Fix the
-code, and keep the stored input as a regression test.
-
-## Integration tests
-
-`desec_integration_test.go` runs against the live deSEC API. The tests are skipped unless both variables
-are set:
-
-```sh
-DESEC_API_TOKEN=<api-token> DESEC_TEST_DOMAIN=example.com go test -run Integration -v ./...
-```
-
-The tests create and remove TXT records under `_acme-challenge.cert-manager-itest.<domain>` and do not
-touch other records. Keep the token in your shell environment, not in the repository.
+It creates and removes TXT records under `_acme-challenge.cert-manager-itest.<domain>` and does not touch
+other records. Keep the token in your shell environment, not in the repository.
 
 ## Build the image
 
@@ -88,7 +58,7 @@ The values are described in [Configuration](configuration.md#helm-chart-values).
 
 1. Create a branch from `main`.
 2. Make the change, and add or update tests for it.
-3. Run `go vet ./...` and `go test ./...` before you push.
+3. Run the commands under [Build and test](#build-and-test) before you push.
 4. Open a pull request. The code owner (see `.github/CODEOWNERS`) reviews it, and the checks must pass.
 
 ## Releasing

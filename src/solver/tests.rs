@@ -264,7 +264,7 @@ async fn reads_the_configured_key_and_namespace() {
     assert!(desec.records(ZONE, SUBNAME).is_some());
 }
 
-/// Go reads an empty field and `null` as not set.
+/// An empty field and `null` count as not set, as in the releases written in Go.
 #[tokio::test]
 async fn takes_empty_and_null_fields_for_not_set() {
     let (_cluster, _desec, solver) = setup().await;
