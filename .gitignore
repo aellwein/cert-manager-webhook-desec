@@ -21,3 +21,5 @@ apiserver.local.config/
 _out
 _test
 image_digest.txt
+# Rust build output
+/target/

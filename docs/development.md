@@ -16,6 +16,24 @@ The unit tests run against an in-memory fake of the deSEC API and need no networ
 The CI workflow in `.github/workflows/ci.yml` runs `go vet`, `go test -v`, and `go build` on every pull
 request.
 
+## Rust port
+
+The webhook is being ported to Rust, on top of
+[cert-manager-webhook](https://crates.io/crates/cert-manager-webhook). The sources are in `src`. Releases
+and images are still built from the Go code.
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+To run the challenge sequence against the live deSEC API, with the same variables as below:
+
+```sh
+DESEC_API_TOKEN=<api-token> DESEC_TEST_DOMAIN=example.com cargo test -- --ignored
+```
+
 ## Fuzz tests
 
 The decoding of deSEC responses is covered by fuzz tests in `desec_response_fuzz_test.go`. Each fuzz test
