@@ -3,10 +3,15 @@
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex, MutexGuard},
+    time::Duration,
 };
 
 use serde_json::{Value, json};
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate, matchers::any};
+
+/// How long a read takes to answer, so that calls which run at the same time all read before any of
+/// them writes, unless the solver keeps them apart.
+const READ_DELAY: Duration = Duration::from_millis(50);
 
 /// RRsets by zone and subname.
 type Rrsets = Arc<Mutex<HashMap<(String, String), Value>>>;
@@ -65,10 +70,12 @@ impl Respond for Api {
             (method, [subname, "TXT"]) => {
                 let key = ((*zone).to_owned(), (*subname).to_owned());
                 let Some(rrset) = rrsets.get_mut(&key) else {
-                    return refused(404, "Not found.");
+                    return refused(404, "Not found.").set_delay(READ_DELAY);
                 };
                 match method {
-                    "GET" => ResponseTemplate::new(200).set_body_json(rrset.clone()),
+                    "GET" => ResponseTemplate::new(200)
+                        .set_body_json(rrset.clone())
+                        .set_delay(READ_DELAY),
                     "PATCH" => {
                         let Ok(change) = body() else {
                             return refused(400, "invalid JSON body");

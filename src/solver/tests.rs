@@ -104,6 +104,35 @@ async fn adds_a_second_value_and_keeps_the_first() {
     );
 }
 
+/// The first two create the RRset, the last two change it.
+#[tokio::test]
+async fn keeps_every_value_of_simultaneous_calls() {
+    let (_cluster, desec, solver) = setup().await;
+    let [one, two, three, four] = ["one", "two", "three", "four"].map(challenge);
+
+    let (first, second) = tokio::join!(solver.present(&one), solver.present(&two));
+    first.unwrap();
+    second.unwrap();
+    assert_eq!(desec.records(ZONE, SUBNAME).unwrap().len(), 2);
+
+    let (first, second) = tokio::join!(solver.present(&three), solver.present(&four));
+    first.unwrap();
+    second.unwrap();
+    assert_eq!(desec.records(ZONE, SUBNAME).unwrap().len(), 4);
+
+    let (first, second) = tokio::join!(solver.clean_up(&one), solver.clean_up(&two));
+    first.unwrap();
+    second.unwrap();
+    let mut left = desec.records(ZONE, SUBNAME).unwrap();
+    left.sort();
+    assert_eq!(left, [r#""four""#, r#""three""#]);
+
+    let (first, second) = tokio::join!(solver.clean_up(&three), solver.clean_up(&four));
+    first.unwrap();
+    second.unwrap();
+    assert_eq!(desec.records(ZONE, SUBNAME), None);
+}
+
 #[tokio::test]
 async fn repeats_present_and_clean_up_without_effect() {
     let (_cluster, desec, solver) = setup().await;
