@@ -3,6 +3,9 @@
   "extends": [
     "config:recommended"
   ],
+  "baseBranchPatterns": [
+    "develop"
+  ],
   "packageRules": [
     {
       "description": "Indirect Go dependencies are compiled into the binary too",
