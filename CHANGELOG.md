@@ -3,6 +3,11 @@
 All notable changes to cert-manager-webhook-desec are listed here, newest first. Each release is also
 published on the [GitHub releases page](https://github.com/aellwein/cert-manager-webhook-desec/releases).
 
+## 0.2.1
+
+- **Changed:** the images for amd64, arm64, arm/v7 and ppc64le are based on `distroless/static`, as their binaries
+  are static. They no longer carry libraries that the webhook never used, which security scans reported.
+
 ## 0.2.0
 
 - **Changed:** the webhook is rewritten in Rust, on top of the `cert-manager-webhook` library. The chart, the
