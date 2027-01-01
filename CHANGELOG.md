@@ -3,6 +3,12 @@
 All notable changes to cert-manager-webhook-desec are listed here, newest first. Each release is also
 published on the [GitHub releases page](https://github.com/aellwein/cert-manager-webhook-desec/releases).
 
+## 0.2.3
+
+- **Fixed:** the API server no longer logs an error for the group of the webhook. The webhook answers
+  `/openapi/v2`, and puts every authenticated user into `system:authenticated`. Update of `cert-manager-webhook`
+  to 0.1.2.
+
 ## 0.2.2
 
 - **Fixed:** namespaces of a cluster with this webhook can be deleted again. The webhook did not answer `/apis`,
