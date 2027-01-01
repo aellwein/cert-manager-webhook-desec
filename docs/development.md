@@ -37,11 +37,11 @@ the binaries into one image and pushes it. During a release, the same workflow w
 the chart is published. The `main` branch keeps `image.hash` empty, so a chart installed from the source
 uses `image.tag`.
 
-For a test image of `develop`, run one of the `Build Image (branch:develop - ...)` workflows from that
-branch:
+For a test image of a branch, run one of the `build_develop_*.yml` workflows from it. It pushes the image
+tag `develop` and the chart `0.0.0-dev`:
 
 ```sh
-gh workflow run build_develop_arm64_and_amd64.yml --ref develop
+gh workflow run build_develop_arm64_and_amd64.yml --ref <branch>
 ```
 
 ## Helm chart
