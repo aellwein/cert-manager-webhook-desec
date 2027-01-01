@@ -77,5 +77,5 @@ input to its tests.
 
 ## Releasing
 
-A release is a Git tag, for example `0.2.2`. Pushing a tag starts `.github/workflows/release.yml`. Check the
+A release is a Git tag, for example `0.2.3`. Pushing a tag starts `.github/workflows/release.yml`. Check the
 workflow run and the published image after the release.
